@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { cuestionarioService } from "../../services/cuestionarioService";
 import { LoadingState } from "../../components/common/LoadingState";
+import { PdfProtegidoAviso } from "../../components/common/PdfProtegidoAviso";
+import { usePdfProtegido } from "../../hooks/usePdfProtegido";
 
 type Info = Awaited<ReturnType<typeof cuestionarioService.getArchivoInfo>>;
 
@@ -18,6 +20,8 @@ export const EvidenciaCuestionario: React.FC = () => {
     const [info, setInfo] = useState<Info | null>(null);
     const [url, setUrl] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
+    const esPdf = !!info && /\.pdf$/i.test(info.nombre);
+    const pdfProtegido = usePdfProtegido(esPdf ? url : null);
 
     useEffect(() => {
         let blobUrl: string | null = null;
@@ -90,6 +94,10 @@ export const EvidenciaCuestionario: React.FC = () => {
                 {previsualizar ? (
                     /\.(png|jpe?g|gif|webp|svg)$/i.test(info.nombre) ? (
                         <img src={url} alt={info.nombre} className="mt-6 max-w-full mx-auto rounded-lg border border-gray-200" />
+                    ) : esPdf && pdfProtegido === null ? (
+                        <LoadingState message="Cargando vista previa..." />
+                    ) : esPdf && pdfProtegido ? (
+                        <PdfProtegidoAviso className="mt-6 min-h-[300px]" />
                     ) : (
                         <iframe src={url} title={info.nombre} className="mt-6 w-full h-[75vh] rounded-lg border border-gray-200 bg-white" />
                     )

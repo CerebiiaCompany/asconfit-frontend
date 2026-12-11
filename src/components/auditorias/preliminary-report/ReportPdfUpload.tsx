@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { MAX_UPLOAD_MB } from "../../../utils/uploadLimits";
+import { usePdfProtegido } from "../../../hooks/usePdfProtegido";
+import { PdfProtegidoAviso } from "../../common/PdfProtegidoAviso";
 
 interface ReportPdfUploadProps {
     pdfFile: File | null;
@@ -29,6 +31,7 @@ export const ReportPdfUpload: React.FC<ReportPdfUploadProps> = ({
     isSaved,
 }) => {
     const [dragging, setDragging] = useState(false);
+    const pdfProtegido = usePdfProtegido(pdfUrl);
 
     return (
         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden flex flex-col">
@@ -96,12 +99,20 @@ export const ReportPdfUpload: React.FC<ReportPdfUploadProps> = ({
                         </div>
 
                         {/* PDF preview */}
-                        <iframe
-                            src={pdfUrl}
-                            title="Vista previa del informe"
-                            className="flex-1 w-full rounded-lg border border-gray-200"
-                            style={{ minHeight: "460px" }}
-                        />
+                        {pdfProtegido === null ? (
+                            <div className="flex-1 min-h-[460px] flex items-center justify-center rounded-lg border border-gray-200 text-sm text-gray-400">
+                                Cargando vista previa...
+                            </div>
+                        ) : pdfProtegido ? (
+                            <PdfProtegidoAviso className="flex-1 min-h-[460px]" />
+                        ) : (
+                            <iframe
+                                src={pdfUrl}
+                                title="Vista previa del informe"
+                                className="flex-1 w-full rounded-lg border border-gray-200"
+                                style={{ minHeight: "460px" }}
+                            />
+                        )}
                     </div>
                 )}
 

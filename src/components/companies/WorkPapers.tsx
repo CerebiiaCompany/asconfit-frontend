@@ -4,14 +4,10 @@ import { documentoService, Documento, Carpeta } from "../../services/documentoSe
 import { useToast } from "../../contexts/ToastContext";
 import { DeleteConfirmModal } from "../common/DeleteConfirmModal";
 import { exceedsUploadLimit, UPLOAD_TOO_LARGE_MESSAGE } from "../../utils/uploadLimits";
-import { Document, Page, pdfjs } from "react-pdf";
+import { Document, Page } from "react-pdf";
+import "../../utils/pdfWorker";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
-
-pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-  "pdfjs-dist/build/pdf.worker.min.mjs",
-  import.meta.url
-).toString();
 
 // El endpoint de documentos requiere autenticación (Bearer token), así que no
 // se puede usar directo en <a href>, <img src> ni <iframe src> — el navegador
@@ -36,10 +32,15 @@ function useAuthedBlobUrl(url: string) {
 
 function PdfPreview({ url }: { url: string }) {
   const blobUrl = useAuthedBlobUrl(url);
+  const [protegido, setProtegido] = React.useState(false);
+  React.useEffect(() => setProtegido(false), [url]);
+  if (protegido) return <div className="flex flex-col items-center justify-center w-full h-full gap-1 text-gray-400" title="PDF protegido con contraseña"><Lock className="w-8 h-8" /><span className="text-xs">PDF protegido</span></div>;
   if (!blobUrl) return <div className="flex flex-col items-center justify-center w-full h-full gap-1 text-gray-400"><FileText className="w-8 h-8" /><span className="text-xs">PDF</span></div>;
   return (
     <Document
       file={blobUrl}
+      // Sin esto, react-pdf abre un prompt del navegador pidiendo la contraseña
+      onPassword={() => setProtegido(true)}
       loading={<div className="flex items-center justify-center w-full h-full text-gray-300 text-xs">Cargando...</div>}
       error={<div className="flex flex-col items-center justify-center w-full h-full gap-1 text-gray-400"><FileText className="w-8 h-8" /><span className="text-xs">PDF</span></div>}
     >
